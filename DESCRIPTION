@@ -1,9 +1,9 @@
 Package: sibgrouper
 Title: Group siblings
-Version: 1.1.7
-Author: M.V. Bravington
+Version: 1.1.8
+Author: Mark Bravington
 Description: Distinct-Parent-Groups from pairwise sibship comparisons, plus tools to diagnose misclassifications
 Imports: Matrix, mvbutils, atease, kinference
 Suggests: igraph
-Maintainer: <markb2@summerinsouth.net>
+Maintainer: Mark Bravington <markb2@summerinsouth.net>
 License: GPL3
