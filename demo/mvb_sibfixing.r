@@ -1,6 +1,7 @@
-data( topplods)
+print( load( system.file( 'topplods.rda', package='sibgrouper')))
 mostkin <- topplods %where% (PLOD > -10)
 nrow( mostkin) # 5734
+
 
 # Initial thresholding
 hist( mostkin$PLOD, breaks=100)
@@ -8,7 +9,13 @@ hist( mostkin$PLOD, breaks=100)
 fi <- findInterval( mostkin$PLOD, c( 5, 115))
 mostkin$sibness <- c( '', 'h', 'F')[ 1+fi] 
 
+library( atease) # so that x@y works for attr( x, "y")
 library( sibgrouper) # now a package
+# The default kin_symbols are better (block and centre-dot for these two)
+# but (at least up to R 4.6) R CMD CHECK whines about non-ASCII chars here :/
+# so, for the sake of a quiet life:
+kin_symbols( FSP='#', DUP='.')
+
 r"--{
 Make local copy of sibgrouper(), with more succinct default return; it will be a looong time before it returns DPGs worth having...
 }--"
@@ -186,26 +193,26 @@ familize( andij( mostkin, ijunique( orij( mostkin, X@fhinco[[1]]))))
 familize( andij( mostkin, X@fhinco[[1]]))
 #   $xkinmat
 #         .2597 .1494 .2246 .1974
-#   .2597 ·     +                
-#   .1494 +     ·     █     █    
-#   .2246       █     ·     █    
-#   .1974       █     █     ·    
+#   .2597 .     +                
+#   .1494 +     .     #     #    
+#   .2246       #     .     #    
+#   .1974       #     #     .    
 # 2597/1494 looks weak: PLOD=11
 # Bigger picture, but not necessarily clearer..!
 familize( andij( mostkin, ijunique( orij( mostkin, X@fhinco[[1]]))))
 # $xkinmat
 #       .2373 .1494 .2246 .1974 .1566 .1053 .44 .2597 .113 .1529 .2071 ...
-# .2373 ·     +     +     +                                            
-# .1494 +     ·     █     █                     +                      
-# .2246 +     █     ·     █                                            
-# .1974 +     █     █     ·                                            
-# .1566                         ·     +     +   +                      
-# .1053                         +     ·     █   +                      
-# .44                           +     █     ·   +                      
-# .2597       +                 +     +     +   ·     +    +     +     
-# .113                                          +     ·    +     +     
-# .1529                                         +     +    ·     +     
-# .2071                                         +     +    +     ·     
+# .2373 .     +     +     +                                            
+# .1494 +     .     #     #                     +                      
+# .2246 +     #     .     #                                            
+# .1974 +     #     #     .                                            
+# .1566                         .     +     +   +                      
+# .1053                         +     .     #   +                      
+# .44                           +     #     .   +                      
+# .2597       +                 +     +     +   .     +    +     +     
+# .113                                          +     .    +     +     
+# .1529                                         +     +    .     +     
+# .2071                                         +     +    +     .     
 # .2165                                         +     +    +     +     
 # .2583                                         +     +    +     +     
 # Again, 2597/1494 looks like weak link
@@ -330,13 +337,13 @@ sibgrouper( resib( andij( mostkin, ijunique( orij( mostkin, FH1))),
 familize( andij( mostkin, ijunique( orij( mostkin, c( 809, 2270)))))
 #   $xkinmat
 #         .2270 .809 .2137 .762 .533 .2319 .2158
-#   .2270 ·     █          +               +    
-#   .809  █     ·          +    +    +     +    
-#   .2137            ·     █    █    +     +    
-#   .762  +     +    █     ·    █    +     +    
-#   .533        +    █     █    ·    +     +    
-#   .2319       +    +     +    +    ·     +    
-#   .2158 +     +    +     +    +    +     ·    
+#   .2270 .     #          +               +    
+#   .809  #     .          +    +    +     +    
+#   .2137            .     #    #    +     +    
+#   .762  +     +    #     .    #    +     +    
+#   .533        +    #     #    .    +     +    
+#   .2319       +    +     +    +    .     +    
+#   .2158 +     +    +     +    +    +     .    
 #   attr(,"class")
 #   [1] right
 # 
@@ -457,7 +464,7 @@ mostkin <- resib( mostkin, 1374, 123, 'H')
 
 X <- sibgrouper( mostkin)
 H1 <- first_hinco( X) #  278  578  620  677  775 1462 2036 2180
-# This one is the motherfucker from hell
+# This one is the M*therf*cker From Hell
 # I was starting to suspect FTPs at work 
 # so don't trust any of the H's, even with good PLODs...
 # But that all didn't work, so tried again below (look for comment)
@@ -486,7 +493,7 @@ familize( andij( temp1, first_hinco( XX)))
 sibgrouper( resib( temp1, 677, 278, '')) # OK :/
 # ... but there's other problems
 
-# Try the motherfucker from hell again
+# Try the MFH again
 X <- sibgrouper( mostkin)
 H1 <- first_hinco( X) #  278  578  620  677  775 1462 2036 2180
 nicely <- c( 677, 1462, 2180,  278,  578,  620) # via mtrace()
@@ -494,12 +501,12 @@ familize( andij( mostkin, nicely)) # yikes... But...
 familize( andij( topplods, nicely)) # all OK, if we accept H @ -17 and -6 
 #   $xkinmat
 #         .620 .278 .578 .2180 .677 .1462
-#   .620  ·    +                         
-#   .278  +    ·    +    +     +    +    
-#   .578       +    ·    +     +    +    
-#   .2180      +    +    ·     +    +    
-#   .677       +    +    +     ·    +    
-#   .1462      +    +    +     +    ·    
+#   .620  .    +                         
+#   .278  +    .    +    +     +    +    
+#   .578       +    .    +     +    +    
+#   .2180      +    +    .     +    +    
+#   .677       +    +    +     .    +    
+#   .1462      +    +    +     +    .    
 #   attr(,"class")
 #   [1] right
 # 
@@ -540,12 +547,12 @@ H1 <- first_hinco( X) #  314  535  691 1503 1796 2068
 familize( andij( mostkin, H1)) #  ooer
 #   $xkinmat
 #         .2068 .535 .1503 .691 .1796 .314
-#   .2068 ·                     +     +   
-#   .535        ·    +     +    +     +   
-#   .1503       +    ·     +    +     +   
-#   .691        +    +     ·    +     +   
-#   .1796 +     +    +     +    ·     +   
-#   .314  +     +    +     +    +     ·   
+#   .2068 .                     +     +   
+#   .535        .    +     +    +     +   
+#   .1503       +    .     +    +     +   
+#   .691        +    +     .    +     +   
+#   .1796 +     +    +     +    .     +   
+#   .314  +     +    +     +    +     .   
 #   attr(,"class")
 #   [1] right
 # 
@@ -778,7 +785,7 @@ familize( andij( mostkin, H1))
 sibgrouper( resib( andij( mostkin, H1), 1301, c( 2440, 2534), '')) # yep
 mostkin <- resib( mostkin, 1301, c( 2440, 2534), '')
 
-X <- sibgrouper( mostkin) # 8 fuckas left
+X <- sibgrouper( mostkin) # 8 f*ckas left
 H1 <- X@hinco[[1]] # 1402 1424 1646 2295  629  918
 familize( andij( mostkin, H1)) # 1424/629 @ +5 should be H
 # Check on Fullsib-expanded:
@@ -829,15 +836,15 @@ familize( resib( andij( mostkin, H1X), 1826, 2015, 'H'))
 familize( andij( mostkin, H1X))
 #   $kinmat
 #         .2592 .2382 .2457 .2015 .456 .966 .1815 .1982 .1740
-#   .2592 ·     █           +                                
-#   .2382 █     ·           +                                
-#   .2457             ·     +                                
-#   .2015 +     +     +     ·     +    +    +     +     +    
-#   .456                    +     ·    +    +     +     +    
-#   .966                    +     +    ·    +     +     +    
-#   .1815                   +     +    +    ·     +     +    
-#   .1982                   +     +    +    +     ·     +    
-#   .1740                   +     +    +    +     +     ·    
+#   .2592 .     #           +                                
+#   .2382 #     .           +                                
+#   .2457             .     +                                
+#   .2015 +     +     +     .     +    +    +     +     +    
+#   .456                    +     .    +    +     +     +    
+#   .966                    +     +    .    +     +     +    
+#   .1815                   +     +    +    .     +     +    
+#   .1982                   +     +    +    +     .     +    
+#   .1740                   +     +    +    +     +     .    
 #   attr(,"class")
 #   [1] right
 # 
@@ -893,8 +900,8 @@ X$ndpg
 
 X # bit unclear; clearer is...
 matrix( X$ndpg, 1)
-     [,1] [,2] [,3] [,4] [,5] [,6] [,7] [,8] [,9] [,10] [,11] [,12] [,13]
-[1,] 1269  569  288  168   83   56   28   10    8     6     3     4     1
+#      [,1] [,2] [,3] [,4] [,5] [,6] [,7] [,8] [,9] [,10] [,11] [,12] [,13]
+# [1,] 1269  569  288  168   83   56   28   10    8     6     3     4     1
 
 # so, DPGs up to size 13
 

@@ -11,6 +11,14 @@ function( i, j) {
 }
 
 
+".onLoad" <-
+function( libname, pkgname){
+  ns <- asNamespace( pkgname)
+  ksenv <- assign( 'ksenv', new.env( parent=ns), ns)
+  ksenv$kinsymbols <- default_kin_symbols()
+}
+
+
 "andij" <-
 function( siblist, ij) siblist %where% ((i %in% ij) & (j %in% ij))
 
@@ -150,7 +158,7 @@ function( nlocal=sys.parent()) mlocal({
   # Keep track of overall 
   count <- 0 # number of failable checks
   
-  # got bitten by fucken stringsAsFactors here :///
+  # got bitten by goddamn stringsAsFactors here :///
   get_combos <- function( x){
       result <- with( 
           expand.grid( i=x, j=x, stringsAsFactors=FALSE) %where% (i<j), 
@@ -217,6 +225,10 @@ return( local.return( OK))
 })
 
 
+"default_kin_symbols" <-
+function() c( UP=' ', HSP='+', FSP='\u2588', DUP='\u00B7')
+
+
 "enumerate_nonlooperoos" <-
 function( dpgu, shadow_dpgu){
 ### wants unlisted versions of dpg and shadow_dpg
@@ -250,28 +262,28 @@ return()
 
 "familize" <-
 function( 
-  plodij, 
+  siblist, 
   want_numeric= FALSE,
   order= NULL,
-  symbols= c( ' ', '+', '\u2588', '\u00B7'),
+  symbols= kin_symbols(),
   compact= FALSE,
   whatever_you_say_boss= FALSE
 ){
-  plodij$sibness <- toupper( plodij$sibness)
+  siblist$sibness <- toupper( siblist$sibness)
 stopifnot(
-    all( unique( plodij$sibness) %in% cq( F, B, H, O, X, '', ' ')),
+    all( unique( siblist$sibness) %in% cq( F, B, H, O, X, '', ' ')),
     length( symbols)==4,
     is.character( symbols),
     all( nchar( symbols, type='width')==1)
   )
   
-  plodij <- within( plodij, {
+  siblist <- within( siblist, {
       sibness <- c( F='F', B='F', H='H', O='H')[ sibness]
       sibness[ is.na( sibness)] <- 'U'
     })
-  # plodij <- plodij %where% (sibness %in% c( 'F', 'H'))
+  # siblist <- siblist %where% (sibness %in% c( 'F', 'H'))
   
-  extract.named( plodij)   # i j PLOD all now directly accessible
+  extract.named( siblist)   # i j PLOD all now directly accessible
 
   # Check no symmetric ones. Should never be...
   `%n%` <- function( i, j) NULL
@@ -837,7 +849,41 @@ return( unique( c( ij, ijunique( orij( fulls, ij)))))
 
 
 "ijunique" <-
-function( plodij) sort( unique( c( plodij$i, plodij$j)))
+function( siblist) sort( unique( c( siblist$i, siblist$j)))
+
+
+"kin_symbols" <-
+function( syms=NULL,
+  UP= ksenv$kinsymbols[ 'UP'],
+  HSP= ksenv$kinsymbols[ 'HSP'],
+  FSP= ksenv$kinsymbols[ 'FSP'],
+  DUP= ksenv$kinsymbols[ 'DUP']
+){ 
+  legit_names <- c( 'UP', 'HSP', 'FSP', 'DUP')
+  ks <- ksenv$kinsymbols
+  
+  if( !identical( names( ks), legit_names)){
+stop( "WTF? kinsymbols somehow has illegal names")
+  }
+
+  if( is.null( syms)){
+    for( isym in legit_names){
+      ksenv$kinsymbols[ isym] <- get( isym)
+    }
+  } else { # ignore UP etc
+stopifnot( 
+      length( syms) <= 4,
+      is.character( syms),
+      all( nchar( syms)==1),
+      !is.null( names( syms)),
+      all( names( syms) %in% legit_names),
+      !any( duplicated( names( syms)))
+    ) 
+    ksenv$kinsymbols[ names( syms)] <- syms
+  }
+  
+return( ks)
+}
 
 
 "loopagroopa" <-
@@ -935,7 +981,7 @@ function( nlocal=sys.parent()) mlocal({
 
 
 "resib" <-
-function( plodij, I, J, sibness, get_from=NULL) {
+function( siblist, I, J, sibness, get_from=NULL) {
   # Make sure lengths match
   # Easy peasy sneaky weaky... tho it does recycle divisibles
   # whereas stricter "tidy"verse rule (in vctrs) is better
@@ -943,8 +989,8 @@ function( plodij, I, J, sibness, get_from=NULL) {
       cq( I, J, sibness)
     )))
 
-  if( 'manual' %not.in% names( plodij)){
-    plodij$manual <- FALSE
+  if( 'manual' %not.in% names( siblist)){
+    siblist$manual <- FALSE
   }
 
   # Now takes char as well as int i & j
@@ -956,7 +1002,7 @@ function( plodij, I, J, sibness, get_from=NULL) {
       quote( paste( i, j, collapse='\001'))
     }
   repeat{ # should work 1st time, unless I/J not found
-    tarij <- with( plodij, i %n% j)
+    tarij <- with( siblist, i %n% j)
 
     mm1 <- match( I %n% J, tarij, 0)
     mm2 <- match( J %n% I, tarij, 0)
@@ -982,7 +1028,7 @@ stop( "Duplicates (symms)")
       addo <- get_from[ xmm[ !present],]
       addo$manual <- TRUE # mighta been missing
       # Hopefully no other missing fields...
-      plodij <- rbind( plodij, addo)
+      siblist <- rbind( siblist, addo)
       get_from <- NULL # don't try a 3rd time!
   next
     } 
@@ -993,10 +1039,10 @@ stop( "Could not find pairs: " %&% paste(
     )
   } # repeat
   
-  plodij$sibness[ mm] <- sibness
-  plodij$manual[ mm] <- TRUE # $manual will be created with NAs if not there
+  siblist$sibness[ mm] <- sibness
+  siblist$manual[ mm] <- TRUE # $manual will be created with NAs if not there
 
-return( plodij)
+return( siblist)
 }
 
 

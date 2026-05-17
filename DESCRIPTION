@@ -7,4 +7,4 @@ Imports: Matrix, mvbutils, atease, kinference
 Suggests: igraph
 Additional_repositories: https://markbravington.r-universe.dev
 License: GPL3
-Version: 1.1.9
+Version: 1.1.16

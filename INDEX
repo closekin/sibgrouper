@@ -2,5 +2,6 @@ sibgrouper-package                              How to use the sibgrouper packag
 familize                                        Sibgrouper diagnostic aids
 find_odd_short_loops                            Diagnostics for ernity failure
 first_fhinco                                    Maybe help untangle sib mess
+kin_symbols                                     Display of pairwise kinship matrices
 resib                                           Manually change classification of some sib-pairs
 sibgrouper                                      Sibgroup ernity
